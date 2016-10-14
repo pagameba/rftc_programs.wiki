@@ -8,7 +8,7 @@ To get this program, copy the [code](https://raw.githubusercontent.com/pagameba/
 
 This program has three distinct sub-programs.
 
-1. Part One - Bootstrap
+## Part One - Bootstrap
 
 ![Bootstrap Program](https://github.com/pagameba/rftc_programs/blob/master/images/generic_one.png)
 
@@ -19,7 +19,7 @@ This program is used to bootstrap the actual program, which then runs continuous
 
 This can be used to restart the program after a server restart by using a timer, or to manually start it by putting a button on the network node.
 
-2. Part Two - Loop Program
+## Part Two - Loop Program
 
 ![Loop Program](https://github.com/pagameba/rftc_programs/blob/master/images/generic_two.png)
 
@@ -31,11 +31,13 @@ For each slot, it calculates a stock level for the item in that slot by multiply
 
 When all slots have been processed, it pauses for a moment then triggers signal 0 to start the loop again.
 
-3. The Processing Program
+## The Processing Program
 
 The processing program is triggered by signal 2 and must end with triggering signal 1.  The processing program included here is simply a debug program that gets the item in the current slot (variable 0) and logs its name, pauses and the triggers the continuation signal.
 
-Notes:
+The Alloy Smelter and Sag Mill programs have examples of working processing programs.
+
+## Notes:
 
 * as written, this assumes the network node name is `b`.
 
