@@ -4,6 +4,6 @@ Welcome to the RFTools Control Programs wiki.
 
 1. [Recursive Auto Crafting](https://github.com/pagameba/rftc_programs/wiki/Recursive-AutoCrafting) (based on [McJty's video](https://www.youtube.com/watch?v=BYtrPYLfp8Q)).  
 _This was the first program I got working :)_
-1. Generic stock level based processing.
+1. [Generic stock level based processing](https://github.com/pagameba/rftc_programs/wiki/Generic-Auto-Processing-Program).
 1. EnderIO Alloy Smelter.
 1. EnderIO Sag Mill.
