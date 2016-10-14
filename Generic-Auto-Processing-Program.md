@@ -2,18 +2,45 @@
 
 The purpose of this program is to be a starting point for stock-level based auto-processing of any kind.  The concept behind this is simple.  The program has a control inventory that is used for managing what is to be produced and in what quantity.  This is done by defining control slots in a control inventory that are scanned for items to be auto-processed based on stock levels.
 
-This program is based on an iron chest with the first 3 rows - 27 slots - allocated to the control slots and the remaining for crafting cards.  Simply placing one or more of an item in the first 27 slots of the inventory (the control slots) and a crafting card with ingredients and this item as the result in the next 27 slots of the inventory (anywhere as long as they are not in the control slots) will trigger stock-level auto-processing for that item.
+![Generic Processing Program](https://github.com/pagameba/rftc_programs/blob/master/images/generic_program.png)
 
-image of inventory.
+To get this program, copy the [code](https://raw.githubusercontent.com/pagameba/rftc_programs/master/programs/genericprocessor.json) and use ctrl-v to paste it inside a Programmer.
 
-image of crafting card.
+This program has three distinct sub-programs.
 
-How it works.
+1. Part One - Bootstrap
 
-The program scans the control slots, counts the number of items in that slot, multiplies by 64 then checks the storage scanner module inventory to see if it has more than this number of the item.  If not, it triggers the processing section of the program for this item.  If yes, it moves on to the next item.
+![Bootstrap Program](https://github.com/pagameba/rftc_programs/blob/master/images/generic_one.png)
 
-The program can be adjusted to use smaller or larger chests by changing the number 27 to something else.  This is only used to check for items to be managed.  The crafting cards can be anywhere as long as they are not in the control slots.
+This program is used to bootstrap the actual program, which then runs continuously.  On receipt of a redstone signal, it checks to see if the lock is set, then
 
-Program.
+  * if not set, set the lock and send signal 0 (which starts the main program)
+  * if set, exit.
 
-coming soon ... I want to refactor the alloy smelter and sag mill programs and extract the generic part into its own program.
+This can be used to restart the program after a server restart by using a timer, or to manually start it by putting a button on the network node.
+
+2. Part Two - Loop Program
+
+![Loop Program](https://github.com/pagameba/rftc_programs/blob/master/images/generic_two.png)
+
+On receipt of signal 0, this program loops over slots 0 - 26 in the inventory on top of the network node.  
+
+> I chose this as it is equivalent to the first three rows of a chest.  This leaves the second three rows for crafting cards, useful in defining the actual ingredients required to make the target item.
+
+For each slot, it calculates a stock level for the item in that slot by multiplying the quantity of items in the slot by 64.  If there are no items (0), it moves on to the next slot.  If there is an item, it then gets the item and checks the stock level in the external storage (by default, a storage scanner module).  If there are enough items in the external storage, it moves on to the next slot.  If not, it triggers signal 1 to execute the processing program (which actually creates the item in question and puts it back into the external storage).  The processing program is expected to trigger signal 2 to resume the loop program.
+
+When all slots have been processed, it pauses for a moment then triggers signal 0 to start the loop again.
+
+3. The Processing Program
+
+The processing program is triggered by signal 2 and must end with triggering signal 1.  The processing program included here is simply a debug program that gets the item in the current slot (variable 0) and logs its name, pauses and the triggers the continuation signal.
+
+Notes:
+
+* as written, this assumes the network node name is `b`.
+
+* as written, this requires one RAM chip, a network card and 2 variables to be allocated to the program.  You will likely also need to allocate inventory slots to do anything useful with it.
+
+* as written, this multiples the number of items in each slot by 64 before checking external storage.  This means stock keeping in multiples of 64 between 1 and 64 stacks.  Change this to a smaller or larger number to suit your needs.
+
+* as written, this assumes a storage scanner module linked to a storage scanner that has both the items to manage and their ingredients.
